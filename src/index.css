@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-publix-pink: #F2B8C6;
+  --color-publix-sand: #CFAE8D;
+  --color-publix-yellow: #F5D76E;
+  --color-publix-blue: #9BCBF0;
+  --color-publix-olive: #A7B77B;
+  --color-publix-ink: #141414;
+  --color-publix-canvas: #FCFCFA;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #FCFCFA;
+    color: #141414;
+    overflow-x: hidden;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2.5deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-3deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 6.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-reverse {
+    animation: none;
+  }
+}
+
+.marker-highlight {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+  padding-inline: 0.14em;
+}
+
+.marker-highlight::before {
+  content: "";
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.06em;
+  height: 0.44em;
+  border-radius: 0.22em;
+  z-index: -1;
+  transform: rotate(-0.8deg);
+}
+
+.marker-yellow::before {
+  background-color: #F5D76E;
+}
+
+.marker-pink::before {
+  background-color: #F2B8C6;
+}
+
+.marker-blue::before {
+  background-color: #9BCBF0;
+}
+
+.marker-olive::before {
+  background-color: #A7B77B;
+}
+
+.marker-sand::before {
+  background-color: #CFAE8D;
+}
