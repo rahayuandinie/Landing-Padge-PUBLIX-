@@ -14,6 +14,7 @@ import {
   Info,
   LayoutGrid,
   Lightbulb,
+  Mail,
   Smartphone,
   Users,
   Wand2,
@@ -37,6 +38,7 @@ import {
   CORE_FEATURES,
   FeatureItem,
   PUBLIX_APP_URL,
+  PUBLIX_EMAIL,
   TEAM_MEMBERS,
   WORKFLOW_STEPS,
 } from './data/landingContent';
@@ -565,7 +567,22 @@ export default function App() {
               <span>Smart Planner untuk Konten Media Sosial</span>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-center gap-3">
+            <div className="mt-3 flex justify-center">
+              <a
+                href={`mailto:${PUBLIX_EMAIL}`}
+                className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-2xl border border-zinc-200/90 bg-[#FCFCFA] px-4 py-2 text-xs font-semibold text-[#141414] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:bg-white hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414]"
+              >
+                <span
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#9BCBF0]/45 text-[#141414] transition-transform duration-200 group-hover:scale-105"
+                  aria-hidden="true"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                </span>
+                <span>{PUBLIX_EMAIL}</span>
+              </a>
+            </div>
+
+            <div className="mt-3 flex items-center justify-center gap-3">
               <span>Kelompok 6</span>
               <span aria-hidden="true">·</span>
               <a

@@ -1,4 +1,5 @@
 export const PUBLIX_APP_URL = 'https://publix-sandy-five.vercel.app/';
+export const PUBLIX_EMAIL = 'publix.projectx@gmail.com';
 
 export interface FeatureItem {
   id: string;
@@ -77,7 +78,7 @@ export interface TeamMember {
 export const TEAM_MEMBERS: TeamMember[] = [
   {
     name: 'Andini Rahayu',
-    role: 'Pengembang Aplikasi dan Integrasi Fitur.',
+    role: 'Desainer Poster dan Pengembang Aplikasi.',
     initials: 'AR',
     badgeColor: '#F5D76E',
   },
@@ -89,19 +90,19 @@ export const TEAM_MEMBERS: TeamMember[] = [
   },
   {
     name: 'Aulia Ramadhani',
-    role: 'Pengelola Konten dan Quality Check Landing Page.',
+    role: 'Desainer Poster dan Visual Branding.',
     initials: 'AR',
     badgeColor: '#9BCBF0',
   },
   {
     name: 'Nadine Aulia Azzahra',
-    role: 'Desainer Poster dan Visual Branding.',
+    role: 'Pengelola Konten dan Quality Check Landing Page.',
     initials: 'NA',
     badgeColor: '#A7B77B',
   },
   {
     name: 'Salwa Putri Iatiqomah',
-    role: 'Pengelola QR Code dan Integrasi Poster.',
+    role: 'Integrasi QR Code dan Pengelolaan Konten.',
     initials: 'SPI',
     badgeColor: '#CFAE8D',
   },
