@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { PUBLIX_APP_URL } from '../data/landingContent';
+import { useFinePointer } from './MotionPrimitives';
 
 interface PrimaryCtaProps {
   label?: string;
@@ -13,17 +15,48 @@ export const PrimaryCtaButton: React.FC<PrimaryCtaProps> = ({
   size = 'lg',
   className = '',
 }) => {
+  const buttonRef = useRef<HTMLAnchorElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const isFinePointer = useFinePointer();
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 280, damping: 20, mass: 0.4 });
+  const y = useSpring(rawY, { stiffness: 280, damping: 20, mass: 0.4 });
+
+  const canMagnetize = !shouldReduceMotion && isFinePointer;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!canMagnetize || !buttonRef.current) return;
+    const rect = buttonRef.current.getBoundingClientRect();
+    const offsetX = e.clientX - (rect.left + rect.width / 2);
+    const offsetY = e.clientY - (rect.top + rect.height / 2);
+    rawX.set(Math.max(-7, Math.min(7, offsetX * 0.18)));
+    rawY.set(Math.max(-5, Math.min(5, offsetY * 0.22)));
+  };
+
+  const handleMouseLeave = () => {
+    if (!canMagnetize) return;
+    rawX.set(0);
+    rawY.set(0);
+  };
+
   const sizeClasses =
     size === 'sm'
       ? 'px-4 py-2 text-sm gap-2'
       : 'px-6 py-3.5 text-base gap-3';
 
   return (
-    <a
+    <motion.a
+      ref={buttonRef}
       href={PUBLIX_APP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group inline-flex items-center justify-center rounded-full bg-[#141414] font-semibold text-white shadow-[0_8px_24px_rgba(20,20,20,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#262626] hover:shadow-[0_12px_28px_rgba(20,20,20,0.2)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] whitespace-nowrap shrink-0 ${sizeClasses} ${className}`}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+      style={canMagnetize ? { x, y } : undefined}
+      className={`group inline-flex items-center justify-center rounded-full bg-[#141414] font-semibold text-white shadow-[0_8px_24px_rgba(20,20,20,0.14)] transition-[background-color,box-shadow] duration-200 hover:bg-[#262626] hover:shadow-[0_14px_30px_rgba(20,20,20,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#141414] whitespace-nowrap shrink-0 will-change-transform ${sizeClasses} ${className}`}
     >
       <span>{label}</span>
       <span
@@ -34,6 +67,6 @@ export const PrimaryCtaButton: React.FC<PrimaryCtaProps> = ({
       >
         <ArrowRight className={size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
       </span>
-    </a>
+    </motion.a>
   );
 };

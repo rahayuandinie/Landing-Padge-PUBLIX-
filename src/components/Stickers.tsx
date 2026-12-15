@@ -12,13 +12,19 @@ export const PublixLogoMark: React.FC<LogoProps> = ({ className = 'w-8 h-8' }) =
     className={className}
     aria-hidden="true"
   >
-    <rect x="2" y="2" width="36" height="36" rx="11" fill="#141414" />
-    <rect x="6.5" y="6.5" width="12.5" height="12.5" rx="4" fill="#F5D76E" />
-    <rect x="21" y="6.5" width="12.5" height="12.5" rx="6.25" fill="#F2B8C6" />
-    <rect x="6.5" y="21" width="12.5" height="12.5" rx="6.25" fill="#9BCBF0" />
+    {/* Dark squircle base */}
+    <rect x="2" y="2" width="36" height="36" rx="10.5" fill="#181818" />
+    {/* Overlapping pastel circles */}
+    <circle cx="21.5" cy="17.2" r="9.5" fill="#F5D76E" />
+    <circle cx="28.6" cy="11.2" r="2.7" fill="#A7B77B" />
+    <circle cx="25.6" cy="25" r="5.6" fill="#F2B8C6" />
+    <circle cx="13.5" cy="26.5" r="4.5" fill="#9BCBF0" />
+    {/* Bold white initial P */}
     <path
-      d="M27.25 20.5L28.75 24.75L33 26.25L28.75 27.75L27.25 32L25.75 27.75L21.5 26.25L25.75 24.75L27.25 20.5Z"
-      fill="#A7B77B"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M12.8 11.8H20.4C23.9 11.8 26.2 14 26.2 17.5C26.2 21 23.9 23.2 20.4 23.2H16.8V29.5H12.8V11.8ZM16.8 15.1V19.9H19.9C21.3 19.9 22.2 19 22.2 17.5C22.2 16 21.3 15.1 19.9 15.1H16.8Z"
+      fill="#FFFFFF"
     />
   </svg>
 );

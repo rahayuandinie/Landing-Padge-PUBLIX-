@@ -51,6 +51,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .animate-float-slow,
   .animate-float-reverse {
     animation: none;

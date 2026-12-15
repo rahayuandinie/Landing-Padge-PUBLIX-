@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Calendar, Check, Image as ImageIcon, Lightbulb, Sparkles, Wand2 } from 'lucide-react';
 import { PHONE_SCREENSHOTS, PhoneScreenshotConfig } from '../config/screenshots';
+import {
+  EASE_OUT_EXPO,
+  STAGGER_CONTAINER_VARIANTS,
+  STAGGER_ITEM_VARIANTS,
+  TiltCard,
+} from './MotionPrimitives';
 
 const BuiltInScreenPlaceholder: React.FC<{ item: PhoneScreenshotConfig }> = ({ item }) => {
   if (item.id === 'idea-pop') {
@@ -175,28 +181,35 @@ const BuiltInScreenPlaceholder: React.FC<{ item: PhoneScreenshotConfig }> = ({ i
   );
 };
 
-const PhoneFrame: React.FC<{ item: PhoneScreenshotConfig; index: number }> = ({ item, index }) => {
+const PhoneFrame: React.FC<{ item: PhoneScreenshotConfig; isActive: boolean }> = ({
+  item,
+  isActive,
+}) => {
   const [imageFailed, setImageFailed] = useState(false);
   const showCustomImage = Boolean(item.imageSrc) && !imageFailed;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.5, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col items-center"
+    <TiltCard
+      variants={STAGGER_ITEM_VARIANTS}
+      maxTilt={4.5}
+      className="flex w-[262px] shrink-0 snap-center flex-col items-center"
     >
       {/* Phone Outer Shell */}
-      <div className="relative w-full max-w-[276px] rounded-[42px] border-[7px] border-[#141414] bg-[#141414] shadow-[0_24px_60px_rgba(20,20,20,0.12)] transition-transform duration-300 hover:-translate-y-1.5">
+      <div
+        className={`relative w-full rounded-[40px] border-[7px] border-[#141414] bg-[#141414] transition-all duration-300 active:scale-[0.99] ${
+          isActive
+            ? 'shadow-[0_22px_50px_rgba(20,20,20,0.16)]'
+            : 'opacity-90 shadow-[0_14px_34px_rgba(20,20,20,0.09)]'
+        }`}
+      >
         {/* Top Notch / Dynamic Island */}
         <div
-          className="absolute top-2.5 left-1/2 z-20 h-5 w-20 -translate-x-1/2 rounded-full bg-[#141414]"
+          className="absolute top-2.5 left-1/2 z-20 h-4 w-18 -translate-x-1/2 rounded-full bg-[#141414]"
           aria-hidden="true"
         />
 
         {/* Phone Screen Viewport */}
-        <div className="relative aspect-[9/19] w-full overflow-hidden rounded-[34px] bg-[#FCFCFA]">
+        <div className="relative aspect-[9/19] w-full overflow-hidden rounded-[32px] bg-[#FCFCFA]">
           {/* Minimal Status Bar */}
           <div className="flex items-center justify-between px-5 pt-3 pb-1 text-[10px] font-semibold text-[#141414]">
             <span className="tabular-nums">09:41</span>
@@ -220,49 +233,129 @@ const PhoneFrame: React.FC<{ item: PhoneScreenshotConfig; index: number }> = ({ 
       </div>
 
       {/* Screen Label Underneath */}
-      <div className="mt-5 text-center">
+      <div className="mt-4 text-center">
         <div className="inline-flex items-center gap-2">
           <span
             className="h-2.5 w-2.5 rounded-full"
             style={{ backgroundColor: item.accentColor }}
             aria-hidden="true"
           />
-          <h3 className="text-base font-bold tracking-tight text-[#141414]">{item.title}</h3>
+          <h3 className="text-sm font-bold tracking-tight text-[#141414]">{item.title}</h3>
         </div>
-        <p className="mt-0.5 text-sm text-zinc-600">{item.subtitle}</p>
+        <p className="mt-0.5 text-xs text-zinc-600">{item.subtitle}</p>
       </div>
-    </motion.div>
+    </TiltCard>
   );
 };
 
 export const PhoneMockupsSection: React.FC = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const scrollToSlide = (index: number) => {
+    setActiveIndex(index);
+    const container = carouselRef.current;
+    if (!container) return;
+    const target = container.children[index] as HTMLElement | undefined;
+    if (target) {
+      target.scrollIntoView({
+        behavior: shouldReduceMotion ? 'auto' : 'smooth',
+        inline: 'center',
+        block: 'nearest',
+      });
+    }
+  };
+
+  const handleScroll = () => {
+    const container = carouselRef.current;
+    if (!container) return;
+    const center = container.scrollLeft + container.clientWidth / 2;
+    let closest = 0;
+    let minDistance = Infinity;
+    Array.from(container.children).forEach((child, idx) => {
+      const el = child as HTMLElement;
+      const childCenter = el.offsetLeft + el.offsetWidth / 2;
+      const distance = Math.abs(center - childCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closest = idx;
+      }
+    });
+    if (closest !== activeIndex) {
+      setActiveIndex(closest);
+    }
+  };
+
   return (
-    <section id="tampilan" className="py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <section id="tampilan" className="scroll-mt-14 py-10">
+      <div className="px-4">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto max-w-2xl text-center"
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+          className="text-center"
         >
-          <p className="text-xs font-bold tracking-[0.18em] text-zinc-500 uppercase">
+          <p className="text-[11px] font-bold tracking-[0.18em] text-zinc-500 uppercase">
             Intip Tampilan Aplikasi
           </p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#141414] sm:text-4xl [text-wrap:balance]">
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#141414] [text-wrap:balance]">
             Semua ruang kerja kreatif di genggaman
           </h2>
-          <p className="mt-3 text-base text-zinc-600">
+          <p className="mt-2 text-sm leading-relaxed text-zinc-600">
             Dari cari ide mendadak sebelum rapat sampai ngecek status konten yang siap tayang.
           </p>
         </motion.div>
 
-        <div className="mt-14 grid grid-cols-1 items-start gap-10 md:grid-cols-3 md:gap-8">
-          {PHONE_SCREENSHOTS.map((item, idx) => (
-            <PhoneFrame key={item.id} item={item} index={idx} />
-          ))}
+        {/* Glassmorphism Segmented App Screen Selector with Smooth Layout Pill */}
+        <div
+          className="mt-5 grid grid-cols-3 gap-1 rounded-2xl border border-white/70 bg-zinc-200/60 p-1 backdrop-blur-md"
+          role="tablist"
+          aria-label="Pilih layar aplikasi"
+        >
+          {PHONE_SCREENSHOTS.map((item, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => scrollToSlide(idx)}
+                className={`relative min-h-[40px] rounded-xl px-2 py-2 text-[11px] font-bold tracking-tight transition-colors whitespace-nowrap ${
+                  isActive ? 'text-[#141414]' : 'text-zinc-600 hover:text-[#141414]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="activeScreenTabPill"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-white/95 shadow-xs"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{item.title}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {/* Horizontal Swipeable Mobile Carousel with Stagger Entrance */}
+      <motion.div
+        ref={carouselRef}
+        onScroll={handleScroll}
+        variants={STAGGER_CONTAINER_VARIANTS}
+        initial={shouldReduceMotion ? false : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-10 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {PHONE_SCREENSHOTS.map((item, idx) => (
+          <PhoneFrame key={item.id} item={item} isActive={idx === activeIndex} />
+        ))}
+      </motion.div>
     </section>
   );
 };
